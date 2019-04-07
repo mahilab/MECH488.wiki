@@ -25,9 +25,9 @@ Now that you have the code base, you can start setting up your environment. We a
 
 ![vs code extensions](https://github.com/mahilab/MEL/wiki/images/vs_code_ex.png)
 
-Once you have installed the extensions, close out of visual studio code to make sure that they have a chance to be properly run. Reopen VS Code, and click on File -> Open Folder. Navigate to where you have your MECH488 folder (on your desktop), click the MECH488 folder, and click Open. If you open the _src_ folder on the left side of the screen and click on main.cpp, you should see the interface load as shown in the following picture.
+Once you have installed the extensions, close out of visual studio code to make sure that they have a chance to be properly run. Reopen VS Code, and click on File -> Open Folder. Navigate to where you have your MECH488 folder (on your desktop), click the MECH488 folder, and click Open. If you open the _src_ folder on the left side of the screen and click on main.cpp, you should see the interface load as shown in the following picture. If you are not having the tools appear at the bottom of the screen next to *build*, try restarting the computer. I had some trouble the first time opening VS Code on my machine and restarting helped.
 
-![VS Code Interface|height=150px](https://github.com/mahilab/MEL/wiki/images/vs_code.png)
+<img src="https://github.com/mahilab/MEL/wiki/images/vs_code.png" alt="VS Code Interface" height="350px">
 
 ## Some things to think about
 - Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
