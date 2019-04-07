@@ -10,4 +10,15 @@ The first thing you need to do is clone the repository (which lives on github) t
 C:\Users\{yournetid}\Desktop>
 ```
 
+Now that you are in the desktop directory, pull the contents from github and place them in the current directory with
 
+```
+git clone https://github.com/mahilab/MECH488.git
+```
+
+Now that you have the code base, you can start setting up your environment. We are going to work in Visual Studio Code because it has some nice plugins that streamline development. First make sure you install a couple plugins.
+
+
+
+## Some things to think about
+- Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
