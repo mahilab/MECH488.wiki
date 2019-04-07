@@ -16,8 +16,14 @@ Now that you are in the desktop directory, pull the contents from github and pla
 git clone https://github.com/mahilab/MECH488.git
 ```
 
-Now that you have the code base, you can start setting up your environment. We are going to work in Visual Studio Code because it has some nice plugins that streamline development. First make sure you install a couple plugins.
+Now that you have the code base, you can start setting up your environment. We are going to work in Visual Studio Code because it has some nice plugins that streamline development. First make sure you install a couple extensions:
 
+1. **C/C++** - Extension from Microsoft offering code completion, IntelliSense, debuging, etc. ([documentation](https://code.visualstudio.com/docs/languages/cpp))
+2. **CMake Tools** - Extension which integrates CMake with VS Code and C/C++ extension ([documentation](https://vector-of-bool.github.io/docs/vscode-cmake-tools/index.html#))
+3. **CMake** - A simple syntax highlighter for CMake files
+
+
+![vs code extensions](https://github.com/mahilab/MEL/wiki/images/vs_code_ex.png)
 
 
 ## Some things to think about
