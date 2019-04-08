@@ -190,9 +190,11 @@ With this scope, you can scroll in and out to expand the window, or you can set 
 
 ## If Repository code is updated
 
-If repository code is updated for some reason (likely if people are having trouble with something specific and we need to provide some more information), it should be easy to pull again from github. In VS Code, click on Terminal then new terminal at the top of the page. When a new terminal opens, type the following command.
+If repository code is updated for some reason (likely if people are having trouble with something specific and we need to provide some more information), it should be easy to pull again from github. In VS Code in your MECH588 folder, click on Terminal then new terminal at the top of the page. When a new terminal opens, type the following commands.
 
 ```shell
+> git add src
+> git commit -m "updating to pull from repo"
 > git pull
 ```
 
