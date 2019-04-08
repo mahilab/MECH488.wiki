@@ -132,7 +132,7 @@ On the other terminal, execute the following command.
 > sftp admin@172.22.11.2
 ```
 
-If you get an error saying "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!", run the following command and then try it again.
+If you get an error saying "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!", run the following command and then try it again. When you try to connect again, it will give you a soft warning and ask if you want to connect. Type `yes` and hit enter and you should be in.
 
 ```shell
 > ssh-keygen -R 172.22.11.2
