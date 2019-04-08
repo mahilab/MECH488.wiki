@@ -55,6 +55,8 @@ The next portion of code initializes the configuration of the myRIO and sets up 
     myrio.mspC.encoder.enable_channel(0);
     // set units per count on encoder (get_position() will return radians, make 360.0/500.0 if degrees prefered)
     myrio.mspC.encoder[0].set_units_per_count(2 * PI / 500.0);
+    // zeros the encoder, meaning that its CURRENT position is 0 radians
+    myrio.mspC.encoder[0].zero();
     // configure MSPC DIO[1] to be output (all DIOs are inputs by default)
     myrio.mspC.DIO[1].set_direction(Out);
 ```
@@ -77,7 +79,7 @@ Lastly, we will initialize our setup for data collection. Here, you should chang
 
 ```c++
     // headers for the csv file for datalogging
-    std::vector<std::string> header = {"Time (s)", "Position (rad)", "Velocity (rad/s)", "Control (A)"};
+    std::vector<std::string> header = {"Time (s)", "Write (V)", "Read (V)", "Raw Counts (num)", "Position (rad)"};
     // path to csv file (absolute_folder will be created in system root)
     std::string filepath = "/home/admin/MECH488/groupXX.csv";
     // vector of double vectors which will hold information to write
