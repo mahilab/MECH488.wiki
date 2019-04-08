@@ -48,7 +48,7 @@ int main() {
     myrio.enable();
 ```
 
-The next portion of code initializes the configuration of the myRIO and sets up the encoder (for 588 students) for use. The myRIO should be setup to use these channels already, but please check this before running, as other teams may have changed it. If your team wants to use different channels, make sure you change it at the appropriate place here.
+The next portion of code initializes the configuration of the myRIO and sets up the encoder (for 588 students) for use. The myRIO should be setup to use these channels already, but please check this before running, as other teams may have changed it. If your team wants to use different channels, make sure you change it at the appropriate place here. Note that the encoder uses DIO pins 0 and 2, so you will need to reserve these for encoder use.
 
 ```c++
     // enable encoder 0 (A = DIO 0, B = DIO 2)
@@ -59,7 +59,7 @@ The next portion of code initializes the configuration of the myRIO and sets up 
     myrio.mspC.DIO[1].set_direction(Out);
 ```
 
-Then we will create the appropriate connection to use with MELScope (don't change this). The following lines will then create the control constants
+Then we will create the appropriate connection to use with MELScope (don't change this). The following lines will then create the control constants. Anything that you want to only execute once should go here. The example code has the sampling rate hard-coded, but think about how you can implement it if you want to use the sampling rate as a variable later.
 
 ```c++
     // create MelNet so we can stream data to host PC
@@ -72,6 +72,17 @@ Then we will create the appropriate connection to use with MELScope (don't chang
     // create a Time point t
     Time t = Time::Zero;
 ```
+
+Everything in the *while loop* that follows will execute until you tell the code to stop. The first part of this updates the input. This physically tells the myRIO to read all of the information that is coming into it. This should always be the first part of the while loop so that the values you are reading are up to date.
+
+```
+    while(!STOP) {
+
+        // get real world input values
+        myrio.update_input();
+```
+
+Then, there is a portion of code labeled with "!!! BEGIN YOUR CONTROL IMPLEMENTATION !!!". Anything that you need to do to collect data, calculate control, and write control to the myRIO should go here. Remember that this portion will be executed every time.
 
 Once you have the code ready to build, you can press **F7** to build the code. This will create your executable in the build folder. 
 
