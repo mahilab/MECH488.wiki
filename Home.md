@@ -13,7 +13,7 @@ C:\Users\{yournetid}\Desktop>
 Now that you are in the desktop directory, pull the contents from github and place them in the current directory by copying the following and pressing enter (don't include the >).
 
 ```shell
->git clone https://github.com/mahilab/MECH488.git
+> git clone https://github.com/mahilab/MECH488.git
 ```
 
 Now that you have the code base, you can start setting up your environment. We are going to work in Visual Studio Code because it has some nice plugins that streamline development. First make sure you install a couple extensions which are listed below, and have the picture of each of them below that.
@@ -98,7 +98,7 @@ Once you have the code ready to build, you can press **F7** to build the code. T
 
 ## Communicating with the myRIO
 
-The myRIO is a device which runs a version of Linux. To communicate with it and to send information, we will use 2 protocols called **ssh** (Secure Shell) and **sftp** (SSH File Transfer Protocol). Both of these use a terminal interface, but VS Code has a great setup that allows us to implement it easily. On the top of the screen, there should be a button that says **terminal**. If you click on it, you get a dropdown, from which you can select **split terminal**. Two windows should open up at the bottom of your screen which each provide a powershell terminal. This lets us use ssh in one terminal, and sftp in another terminal at the same time. *If you are getting errors with the following instructions look at the instructions after the commands*. To do this, on one of the terminals, execute the following command.
+The myRIO is a device which runs a version of Linux. To communicate with it and to send information, we will use 2 protocols called **ssh** (Secure Shell) and **sftp** (SSH File Transfer Protocol). Both of these use a terminal interface, but VS Code has a great setup that allows us to implement it easily. On the top of the screen, there should be a button that says **terminal**. If you click on it, you get a dropdown, from which you can select **new terminal**, then do this again and select **split terminal**. Two windows should open up at the bottom of your screen which each provide a PowerShell terminal. This lets us use ssh in one terminal, and sftp in another terminal at the same time. *If you are getting errors with the following instructions look at the instructions after the commands*. To do this, on one of the terminals, execute the following command.
 
 ```shell
 > ssh admin@172.22.11.2
