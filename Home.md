@@ -159,7 +159,7 @@ Now the executable is on the myRIO and ready to run. We will first change direct
 
 Once you have performed this set of commands once, each new time that you build your system, you should only need to execute the following two commands, the **first** on the **sftp** terminal, and the **second** on the **ssh** terminal. However, if you exit out of ssh or sftp, you need to rerun the previous steps.
 
-```shell
+```
 sftp> put app
 ~# ./app
 ```
