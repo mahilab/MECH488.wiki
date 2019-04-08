@@ -98,7 +98,7 @@ Once you have the code ready to build, you can press **F7** to build the code. T
 
 ## Communicating with the myRIO
 
-The myRIO is a device which runs a version of Linux. To communicate with it and to send information, we will use 2 protocols called **ssh** (Secure Shell) and **sftp** (SSH File Transfer Protocol). Both of these use a terminal interface, but VS Code has a great setup that allows us to implement it easily. On the top of the screen, there should be a button that says **terminal**. If you click on it, you get a dropdown, from which you can select **new terminal**, then do this again and select **split terminal**. Two windows should open up at the bottom of your screen which each provide a PowerShell terminal. This lets us use ssh in one terminal, and sftp in another terminal at the same time. *If you are getting errors with the following instructions look at the instructions after the commands*. To do this, on one of the terminals, execute the following command.
+The myRIO is a device which runs a version of Linux. To communicate with it and to send information, we will use 2 protocols called **ssh** (Secure Shell) and **sftp** (SSH File Transfer Protocol). Both of these use a terminal interface, but VS Code has a great setup that allows us to implement it easily. On the top of the screen, there should be a button that says **terminal**. If you click on it, you get a dropdown, from which you can select **new terminal**, then do this again and select **split terminal**. Two windows should open up at the bottom of your screen which each provide a PowerShell terminal. This lets us use ssh in one terminal, and sftp in another terminal at the same time. *If you are getting errors with the following instructions look at the instructions after the commands*. To do this, on one of the terminals, execute the following command. Both of the following instructions will ask for passwords. Press enter when this is prompted, as the default password for these devices is blank.
 
 ```shell
 > ssh admin@172.22.11.2
@@ -130,10 +130,17 @@ sftp> put app
 sftp> chmod 777 app
 ```
 
-Now the executable is on the myRIO and ready to run. We will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin.
+Now the executable is on the myRIO and ready to run. We will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin. Make sure you close out of your program using **ctrl+C**, not just closing windows.
 
 ```
 ~# cd MECH488
+~# ./app
+```
+
+Once you have performed this set of commands once, each new time that you build your system, you should only need to execute the following two commands, the **first** on the **sftp** terminal, and the **second** on the **ssh** terminal. However, if you exit out of ssh or sftp, you need to rerun the previous steps.
+
+```shell
+sftp> put app
 ~# ./app
 ```
 
