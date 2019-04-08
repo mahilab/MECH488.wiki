@@ -75,20 +75,30 @@ Then we will create the appropriate connection to use with MELScope (don't chang
 
 Everything in the *while loop* that follows will execute until you tell the code to stop. The first part of this updates the input. This physically tells the myRIO to read all of the information that is coming into it. This should always be the first part of the while loop so that the values you are reading are up to date.
 
-```
-    while(!STOP) {
-
-        // get real world input values
-        myrio.update_input();
+```c++
+   while(!STOP) {
+       // get real world input values
+       myrio.update_input();
 ```
 
 Then, there is a portion of code labeled with "!!! BEGIN YOUR CONTROL IMPLEMENTATION !!!". Anything that you need to do to collect data, calculate control, and write control to the myRIO should go here. Remember that this portion will be executed every time.
 
-Once you have the code ready to build, you can press **F7** to build the code. This will create your executable in the build folder. 
+At the end of the *while loop*, there is code that should always run to finish the loop. The first line shows sending data to a MelNet, which will be sent to a plot which you can use like an oscilloscope. This information must be a vector of doubles (see the code for how to cast an int to a double if desired). The next line updates the myRIO and writes any information calculated to the outputs. The last line waits for the remainer of the duration for the timer which was started before the while loop.
+
+```c++
+        // stream doubles of interest (add/remove variables if desired)
+        mn.send_data({volts_write, volts_read, (double)raw_counts, radians});
+        // set real world output values
+        myrio.update_output();
+        // wait timer and then get elapsed time
+        t = timer.wait();
+```
+
+Once you have the code ready to build, you can press **F7** to build the code. This will create your executable in the build folder. Make sure to take a look at the output that generates as you build the code. If there are any errors, it will tell you which lines the errors are on and what you need to do.
 
 ## Communicating with the myRIO
 
-The my
+The myRIO is a device which runs a version of Linux. To communicate with it and to send information, we will use 2 protocols called **ssh** (Secure Shell) and **sftp** (SSH File Transfer Protocol).
 
 ## Some things to think about
 - Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
