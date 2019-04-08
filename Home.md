@@ -188,5 +188,15 @@ Click on **Edit** on the top of the window, then *Add MELShare...*. Where it ask
 
 With this scope, you can scroll in and out to expand the window, or you can set ranges and options manually by right-clicking on the plot and selecting options.
 
+## If Repository code is updated
+
+If repository code is updated for some reason (likely if people are having trouble with something specific and we need to provide some more information), it should be easy to pull again from github. In VS Code, click on Terminal then new terminal at the top of the page. When a new terminal opens, type the following command.
+
+```shell
+> git pull
+```
+
+Anything new that was added to the repository should be added without affecting your code. If you are worried about this, you can always save your code to a flash drive and then add things back in if you need to.
+
 ## Some things to think about
 - Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
