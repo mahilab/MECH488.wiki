@@ -95,6 +95,8 @@ Everything in the *while loop* that follows will execute until you tell the code
 
 Then, there is a portion of code labeled with "!!! BEGIN YOUR CONTROL IMPLEMENTATION !!!". Anything that you need to do to collect data, calculate control, and write control to the myRIO should go here. Remember that this portion will be executed every time. Note that the code that is in this section when it is given to you is not code to control the pendulum, but can serve as a guide to how to use each of the interfaces on the myRIO. The myRIO is no longer wired to run this code, so it would not be extremely useful to run it, although you can rewire it to test this out if you wish.
 
+When you do implement the code, **do not use any PID classes built into MEL**. You should be implementing the control using your own code.
+
 At the end of the *while loop*, there is code that should always run to finish the loop. The first line collects data and stores it to be written to a csv later. This takes a vector of doubles, as shown. You can maybe think about how to only collect data when control is enabled so you don't have a ton of data to sift through. The second line shows sending data to a MelNet, which will be sent to a plot which you can use as an oscilloscope. This information must be a vector of doubles (see the code for how to cast an int to a double if desired). The next line updates the myRIO and writes any information calculated to the outputs. The last line waits for the remainder of the duration for the timer which was started before the while loop.
 
 ```c++
