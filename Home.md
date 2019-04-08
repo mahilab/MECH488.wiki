@@ -152,14 +152,14 @@ sftp> put app
 sftp> chmod 777 app
 ```
 
-Now the executable is on the myRIO and ready to run, which we need to do with **ssh**. In the ssh terminal, we will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin. Make sure you close out of your program using **ctrl+C**, not just closing windows.
+Now the executable is on the myRIO and ready to run, which we need to do with **ssh**. In the ssh terminal, we will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin. Make sure you close out of your program using **ctrl+C**, not just closing windows. After you close your program using **ctrl+C**, you can rerun your executable (but it won't have any new changes) by only running the second line of the following again, without changing the directory.
 
 ```
 ~# cd MECH488
 ~# ./app
 ```
 
-Once you have performed this set of commands once, each new time that you build your system, you should only need to execute the following two commands, the **first** on the **sftp** terminal, and the **second** on the **ssh** terminal. However, if you exit out of ssh or sftp, you need to rerun the previous steps.
+Once you have performed this set of commands once, each new time that you build your code, you should only need to execute the following two commands, the **first** on the **sftp** terminal, and the **second** on the **ssh** terminal. However, if you exit out of ssh or sftp, you need to rerun the previous steps to open ssh, sftp, and navigate to the correct folders.
 
 ```
 sftp> put app
