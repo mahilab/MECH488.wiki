@@ -134,6 +134,7 @@ ssh> cd MECH488
 ssh> ./app
 ```
 
+## Visualizing Data
 If you want to be able to look at real-time values of the variables in your system, you can use another tool that Evan has provided, called MELScope. We need to do just a couple of steps to get this to work. First, navigate to the MECH488 folder on your local computer (on the desktop if you followed these instructions). There should be a file called **melnet_server.exe**. Double click on it and it should start a program in a new terminal window that looks like the following. If it asks for permissions, go ahead and allow them. Leave this open for as long as you are testing.
 
 <img src="https://user-images.githubusercontent.com/29577567/55732600-df470d00-59e1-11e9-9a23-20e8d8c8390a.png" alt="melnet_server" height="450px">
@@ -142,7 +143,11 @@ Now we can open up the scoping program. Now open file explorer again and navigat
 
 <img src="https://user-images.githubusercontent.com/29577567/55732940-8330b880-59e2-11e9-8ad2-51e53d047189.png" alt="melscope" height="450px">
 
-Click on **Edit** on the top of the window, then *Add MELShare...*. Where it asks for MELShare Name, write in **comms_server**, leave the dropdown as **Read Only**, and click **OK**. Now, back at the main scope screen. Click on **Actions** at the top, and then **Reload**. If your program is currently running, and you had information being sent through the line like follows, `mn.send_data({volts_write, volts_read, (double)raw_counts, radians});`, you should have some information being shown on the plot. If you don't see anything but think you should, click on **Numeric** on the left side of the screen, which should have an entry for each of the variables that were in your double vector in your code. If you don't see anything, try reloading the program again. If you have run things a couple times and things seeem to stop working, try closing out of MELScope and trying these instructions again.
+Click on **Edit** on the top of the window, then *Add MELShare...*. Where it asks for MELShare Name, write in **comms_server**, leave the dropdown as **Read Only**, and click **OK**. Now, back at the main scope screen. Click on **Actions** at the top, and then **Reload**. If your program is currently running, and you had information being sent through the line like follows, `mn.send_data({volts_write, volts_read, (double)raw_counts, radians});`, you should have some information being shown on the plot. If you don't see anything but think you should, click on **Numeric** on the left side of the screen, which should have an entry for each of the variables that were in your double vector in your code. If you don't see anything, try reloading the program again. If you have run things a couple times and things seeem to stop working, try closing out of MELScope and trying these instructions again. 
+
+With this scope, you can scroll in and out to expand the window, or you can set ranges and options manually by right clicking on the plot and selecting options. 
+
+
 
 ## Some things to think about
 - Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
