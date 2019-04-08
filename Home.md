@@ -61,7 +61,7 @@ The next portion of code initializes the configuration of the myRIO and sets up 
     myrio.mspC.DIO[1].set_direction(Out);
 ```
 
-Then we will create the appropriate connection to use with MELScope (don't change this). The following lines will then create the control constants. Anything that you want to only execute once should go here. The example code has the sampling rate hard-coded, but think about how you can implement it if you want to use the sampling rate as a variable later.
+Then we will create the appropriate connection to use with MELScope (don't change this). The following lines will then create the control constants. Anything that you want to only execute once should go here. The example code has the sampling rate hard-coded, but think about how you can implement it if you want to use the sampling rate as a variable later. Lastly, a second order, lowpass, Butterworth filter is implemented with arguments of (order, cutoff frequency, sampling frequency), so make sure to change the sampling frequency here if you are adjusting that. 
 
 ```c++
     // create MelNet so we can stream data to host PC
@@ -73,6 +73,8 @@ Then we will create the appropriate connection to use with MELScope (don't chang
     Timer timer(hertz(1000));
     // create a Time point t
     Time t = Time::Zero;
+    // create a second order butterworth filter to filter velocity
+    Butterworth butt(2,hertz(10),hertz(1000))
 ```
 
 Lastly, we will initialize our setup for data collection. Here, you should change the headers for your csv to be the names of whatever variables you are collecting. Make sure to have the same number of strings here as you will have variables you are writing to your data later. Then we define the filepath. You should change **groupXX** to be **your groupnumber**, and this filepath will be where you are executing your code. Lastly, we initialize the data vector which is a vector of vectors (2D vector). We will determine what exactly goes in it later, so don't change anything with that here. 
@@ -95,7 +97,12 @@ Everything in the *while loop* that follows will execute until you tell the code
 
 Then, there is a portion of code labeled with "!!! BEGIN YOUR CONTROL IMPLEMENTATION !!!". Anything that you need to do to collect data, calculate control, and write control to the myRIO should go here. Remember that this portion will be executed every time. Note that the code that is in this section when it is given to you is not code to control the pendulum, but can serve as a guide to how to use each of the interfaces on the myRIO. The myRIO is no longer wired to run this code, so it would not be extremely useful to run it, although you can rewire it to test this out if you wish.
 
-When you do implement the code, **do not use any PID classes built into MEL**. You should be implementing the control using your own code.
+When you do implement the code, **do not use any PID classes built into MEL**. You should be implementing the control using your own code. The one thing that is a bit tricky to implement here is the Butterworth filter. This works using the following format, where you first estimate velocity using a noisy numerical differentiation method and name. Then you pass the velocity variable you just calculated (in this case, `vel`) to the update function of the Butterworth filter, along with the current time from the timer, `t`. This returns a filtered velocity that you can use in your calculations.
+
+```c++
+// estimate velocity using  
+vel = butt.update(vel, t);
+```
 
 At the end of the *while loop*, there is code that should always run to finish the loop. The first line collects data and stores it to be written to a csv later. This takes a vector of doubles, as shown. You can maybe think about how to only collect data when control is enabled so you don't have a ton of data to sift through. The second line shows sending data to a MelNet, which will be sent to a plot which you can use as an oscilloscope. This information must be a vector of doubles (see the code for how to cast an int to a double if desired). The next line updates the myRIO and writes any information calculated to the outputs. The last line waits for the remainder of the duration for the timer which was started before the while loop.
 
