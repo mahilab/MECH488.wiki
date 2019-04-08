@@ -1,6 +1,6 @@
 # Inverted Pendulum Digital Control Information
 
-Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588. MEL and required software has already been installed on the two computers on the right when you walk into MEB 117, so just follow these instructions and you should be good.
+Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588. MEL and required software have already been installed on the two computers on the right when you walk into MEB 117, so just follow these instructions and you should be good.
 
 ## Setting Up the Environment
 
@@ -29,7 +29,7 @@ Once you have installed the extensions, close out of visual studio code to make 
 
 <img src="https://github.com/mahilab/MEL/wiki/images/vs_code.png" alt="VS Code Interface" height="350px">
 
-When each of the tools show up on the bottom, click where you can select the kit, and select nilrt-arm. This stands for NI Linux Real-time processor which the myRIO uses.
+When each of the tools shows up on the bottom, click where you can select the kit and select nilrt-arm. This stands for NI Linux Real-time processor which the myRIO uses.
 
 ## Writing and building code
 
@@ -48,7 +48,7 @@ int main() {
     myrio.enable();
 ```
 
-The next portion of code initializes the configuration of the myRIO and sets up the encoder (for 588 students) for use. The myRIO should be setup to use these channels already, but please check this before running, as other teams may have changed it. If your team wants to use different channels, make sure you change it at the appropriate place here. Note that the encoder uses DIO pins 0 and 2, so you will need to reserve these for encoder use.
+The next portion of code initializes the configuration of the myRIO and sets up the encoder (for 588 students) for use. The myRIO should be set up to use these channels already, but please check this before running, as other teams may have changed it. If your team wants to use different channels, make sure you change it at the appropriate place here. Note that the encoder uses DIO pins 0 and 2, so you will need to reserve these for encoder use.
 
 ```c++
     // enable encoder 0 (A = DIO 0, B = DIO 2)
@@ -83,7 +83,7 @@ Everything in the *while loop* that follows will execute until you tell the code
 
 Then, there is a portion of code labeled with "!!! BEGIN YOUR CONTROL IMPLEMENTATION !!!". Anything that you need to do to collect data, calculate control, and write control to the myRIO should go here. Remember that this portion will be executed every time.
 
-At the end of the *while loop*, there is code that should always run to finish the loop. The first line shows sending data to a MelNet, which will be sent to a plot which you can use like an oscilloscope. This information must be a vector of doubles (see the code for how to cast an int to a double if desired). The next line updates the myRIO and writes any information calculated to the outputs. The last line waits for the remainer of the duration for the timer which was started before the while loop.
+At the end of the *while loop*, there is code that should always run to finish the loop. The first line shows sending data to a MelNet, which will be sent to a plot which you can use as an oscilloscope. This information must be a vector of doubles (see the code for how to cast an int to a double if desired). The next line updates the myRIO and writes any information calculated to the outputs. The last line waits for the remainder of the duration for the timer which was started before the while loop.
 
 ```c++
         // stream doubles of interest (add/remove variables if desired)
@@ -110,13 +110,16 @@ On the other terminal, execute the following command.
 > sftp admin@172.22.11.2
 ```
 
-If you get an error saying that the host at the IP address has changed or something like that, run the following command and then try it again.
+If you get an error saying "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!", run the following command and then try it again.
 
 ```shell
 > ssh-keygen -R 172.22.11.2
 ```
 
 You should now have a screen that looks like the following.
+
+<img src="https://user-images.githubusercontent.com/29577567/55740561-f5a89500-59f0-11e9-91d6-41e7f6f73771.png" alt="terminals" height="250px">
+
 
 Now we need to move the app to the myRIO and change the permissions on it to make it executable. We first change our local directory (lcd) to the build folder, where the executable, *app* lives on our machine. Then we change directory (cd) on the myRIO to the MECH488 folder. Next, we move the file from our computer to the myRIO (put). Then we change the permissions (chmod) to let us run it using a terminal. To do these, on the terminal with sftp, execute the following commands:
 
@@ -129,9 +132,9 @@ sftp> chmod 777 app
 
 Now the executable is on the myRIO and ready to run. We will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin.
 
-```shell
-ssh> cd MECH488
-ssh> ./app
+```
+~# cd MECH488
+~# ./app
 ```
 
 ## Visualizing Data
@@ -143,11 +146,9 @@ Now we can open up the scoping program. Now open file explorer again and navigat
 
 <img src="https://user-images.githubusercontent.com/29577567/55732940-8330b880-59e2-11e9-8ad2-51e53d047189.png" alt="melscope" height="450px">
 
-Click on **Edit** on the top of the window, then *Add MELShare...*. Where it asks for MELShare Name, write in **comms_server**, leave the dropdown as **Read Only**, and click **OK**. Now, back at the main scope screen. Click on **Actions** at the top, and then **Reload**. If your program is currently running, and you had information being sent through the line like follows, `mn.send_data({volts_write, volts_read, (double)raw_counts, radians});`, you should have some information being shown on the plot. If you don't see anything but think you should, click on **Numeric** on the left side of the screen, which should have an entry for each of the variables that were in your double vector in your code. If you don't see anything, try reloading the program again. If you have run things a couple times and things seeem to stop working, try closing out of MELScope and trying these instructions again. 
+Click on **Edit** on the top of the window, then *Add MELShare...*. Where it asks for MELShare Name, write in **comms_server**, leave the dropdown as **Read Only**, and click **OK**. Now, back at the main scope screen. Click on **Actions** at the top, and then **Reload**. If your program is currently running, and you had information being sent through the line like follows, `mn.send_data({volts_write, volts_read, (double)raw_counts, radians});`, you should have some information being shown on the plot. If you don't see anything but think you should, click on **Numeric** on the left side of the screen, which should have an entry for each of the variables that were in your double vector in your code. If you don't see anything, try reloading the program again. If you have run things a couple of times and things seem to stop working, try closing out of MELScope and trying these instructions again. 
 
-With this scope, you can scroll in and out to expand the window, or you can set ranges and options manually by right clicking on the plot and selecting options. 
-
-
+With this scope, you can scroll in and out to expand the window, or you can set ranges and options manually by right-clicking on the plot and selecting options.
 
 ## Some things to think about
 - Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
