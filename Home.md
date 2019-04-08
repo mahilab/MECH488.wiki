@@ -1,6 +1,6 @@
 # Inverted Pendulum Digital Control Information
 
-Here is the information you need to run the digital control of inverted pendulum lab.
+Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588.
 
 ## Setting Up the Environment
 
@@ -28,6 +28,56 @@ Now that you have the code base, you can start setting up your environment. We a
 Once you have installed the extensions, close out of visual studio code to make sure that they have a chance to be properly run. Reopen VS Code, and click on File -> Open Folder. Navigate to where you have your MECH488 folder (on your desktop), click the MECH488 folder, and click Open. If you open the _src_ folder on the left side of the screen and click on main.cpp, you should see the interface load as shown in the following picture. If you are not having the tools appear at the bottom of the screen next to *build*, try restarting the computer. I had some trouble the first time opening VS Code on my machine and restarting helped.
 
 <img src="https://github.com/mahilab/MEL/wiki/images/vs_code.png" alt="VS Code Interface" height="350px">
+
+When each of the tools show up on the bottom, click where you can select the kit, and select nilrt-arm. This stands for NI Linux Real-time processor which the myRIO uses.
+
+## Writing and building code
+
+The only code you should have to edit is in *main.cpp*. You should not be editing anything outside of the the *main* function of the code. Inside the *main* function, the code begins by setting up the system, then initializing and connecting to the myRIO. This code should not be changed and is shown below.
+
+```c++
+// main(), the entry point for all C/C++ programs (all code starts here!)
+int main() {
+    // register our handler so its called when ctrl+c is pressed
+    register_ctrl_handler(my_handler);
+    // create a myRIO object
+    MyRio myrio;
+    // open communication with myRIO FPGA
+    myrio.open();
+    // enable myRIO to set intial values
+    myrio.enable();
+```
+
+The next portion of code initializes the configuration of the myRIO and sets up the encoder (for 588 students) for use. The myRIO should be setup to use these channels already, but please check this before running, as other teams may have changed it. If your team wants to use different channels, make sure you change it at the appropriate place here.
+
+```c++
+    // enable encoder 0 (A = DIO 0, B = DIO 2)
+    myrio.mspC.encoder.enable_channel(0);
+    // set units per count on encoder (get_position() will return radians, make 360.0/500.0 if degrees prefered)
+    myrio.mspC.encoder[0].set_units_per_count(2 * PI / 500.0);
+    // configure MSPC DIO[1] to be output (all DIOs are inputs by default)
+    myrio.mspC.DIO[1].set_direction(Out);
+```
+
+Then we will create the appropriate connection to use with MELScope (don't change this). The following lines will then create the control constants
+
+```c++
+    // create MelNet so we can stream data to host PC
+    MelNet mn(55002, 55001, "172.22.11.1");
+    // create your constants that you will use for control here
+    double k_theta = 0.0;
+    double k_omega = 0.0;
+    // create Timer for our control loop
+    Timer timer(hertz(1000));
+    // create a Time point t
+    Time t = Time::Zero;
+```
+
+Once you have the code ready to build, you can press **F7** to build the code. This will create your executable in the build folder. 
+
+## Communicating with the myRIO
+
+The my
 
 ## Some things to think about
 - Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
