@@ -180,7 +180,7 @@ If you want to be able to look at real-time values of the variables in your syst
 
 <img src="https://user-images.githubusercontent.com/29577567/55732600-df470d00-59e1-11e9-9a23-20e8d8c8390a.png" alt="melnet_server" height="450px">
 
-Now we can open up the scoping program. Now open file explorer again and navigate to **C:\MECH488**. There should be a shortcut to the application **MELScope**. Double click on it and it should run the program. It may ask you to approve it, and again click okay. This should open a screen like the following.
+Now we can open up the scoping program. Now open file explorer again and navigate to **C:\MECH488Tools**. There should be a shortcut to the application **MELScope**. Double click on it and it should run the program. It may ask you to approve it, and again click okay. This should open a screen like the following.
 
 <img src="https://user-images.githubusercontent.com/29577567/55732940-8330b880-59e2-11e9-8ad2-51e53d047189.png" alt="melscope" height="450px">
 
