@@ -1,10 +1,10 @@
 # Inverted Pendulum Digital Control Information
 
-Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588.
+Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588. MEL and required software has already been installed on the two computers on the right when you walk into MEB 117, so just follow these instructions and you should be good.
 
 ## Setting Up the Environment
 
-The first thing you need to do is clone the repository (which lives on github) to your user account. To do this, we can just put the MECH488 github repository onto your user desktop (still on the computers in MEB 117). To do this, open file explorer, navigate to your desktop, click in the top bar that has the directory, type "cmd" and hit enter. This should open a command line on your computer that has the following line.
+The first thing you need to do is clone this repository (which lives on github) to your user account. To do this, we can just put the MECH488 github repository onto your user desktop (still on the computers in MEB 117). To do this, open file explorer, navigate to your desktop, click in the top bar that has the directory, type "cmd" and hit enter. This should open a command line on your computer that has the following line.
 
 ```shell
 C:\Users\{yournetid}\Desktop>
@@ -110,6 +110,28 @@ On the other terminal, execute the following command.
 > sftp admin@172.22.11.2
 ```
 
+If you get an error saying that the host at the IP address has changed or something like that, run the following command and then try it again.
 
+```shell
+> ssh-keygen -R 172.22.11.2
+```
+
+You should now have a screen that looks like the following.
+
+Now we need to move the app to the myRIO and change the permissions on it to make it executable. We first change our local directory (lcd) to the build folder, where the executable, *app* lives on our machine. Then we change directory (cd) on the myRIO to the MECH488 folder. Next, we move the file from our computer to the myRIO (put). Then we change the permissions (chmod) to let us run it using a terminal. To do these, on the terminal with sftp, execute the following commands:
+
+```shell
+sftp> lcd build-nilrt-arm-release
+sftp> cd MECH488
+sftp> put app
+sftp> chmod 777 app
+```
+
+Now the executable is on the myRIO and ready to run. We will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin.
+
+```shell
+ssh> cd MECH488
+ssh> ./app
+```
 ## Some things to think about
 - Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
