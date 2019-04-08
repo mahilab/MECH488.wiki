@@ -73,6 +73,16 @@ Then we will create the appropriate connection to use with MELScope (don't chang
     Time t = Time::Zero;
 ```
 
+Lastly, we will initialize our setup for data collection. Here, you should change the headers for your csv to be the names of whatever variables you are collecting. Make sure to have the same number of strings here as you will have variables you are writing to your data later. Then we define the filepath. You should change **groupXX** to be **your groupnumber**, and this filepath will be where you are executing your code. Lastly, we initialize the data vector which is a vector of vectors (2D vector). We will determine what exactly goes in it later, so don't change anything with that here. 
+
+```c++
+    // headers for the csv file for datalogging
+    std::vector<std::string> header = {"Time (s)", "Position (rad)", "Velocity (rad/s)", "Control (A)"};
+    // path to csv file (absolute_folder will be created in system root)
+    std::string filepath = "/home/admin/MECH488/groupXX.csv";
+    // vector of double vectors which will hold information to write
+    std::vector<std::vector<double>> data;
+```
 Everything in the *while loop* that follows will execute until you tell the code to stop. The first part of this updates the input. This physically tells the myRIO to read all of the information that is coming into it. This should always be the first part of the while loop so that the values you are reading are up to date.
 
 ```c++
@@ -83,9 +93,11 @@ Everything in the *while loop* that follows will execute until you tell the code
 
 Then, there is a portion of code labeled with "!!! BEGIN YOUR CONTROL IMPLEMENTATION !!!". Anything that you need to do to collect data, calculate control, and write control to the myRIO should go here. Remember that this portion will be executed every time.
 
-At the end of the *while loop*, there is code that should always run to finish the loop. The first line shows sending data to a MelNet, which will be sent to a plot which you can use as an oscilloscope. This information must be a vector of doubles (see the code for how to cast an int to a double if desired). The next line updates the myRIO and writes any information calculated to the outputs. The last line waits for the remainder of the duration for the timer which was started before the while loop.
+At the end of the *while loop*, there is code that should always run to finish the loop. The first line collects data and stores it to be written to a csv later. This takes a vector of doubles, as shown. You can maybe think about how to only collect data when control is enabled so you don't have a ton of data to sift through. The second line shows sending data to a MelNet, which will be sent to a plot which you can use as an oscilloscope. This information must be a vector of doubles (see the code for how to cast an int to a double if desired). The next line updates the myRIO and writes any information calculated to the outputs. The last line waits for the remainder of the duration for the timer which was started before the while loop.
 
 ```c++
+        //append data to a vector to use for datalogging
+        data.push_back({t.as_seconds(), volts_write, volts_read});
         // stream doubles of interest (add/remove variables if desired)
         mn.send_data({volts_write, volts_read, (double)raw_counts, radians});
         // set real world output values
@@ -94,6 +106,14 @@ At the end of the *while loop*, there is code that should always run to finish t
         t = timer.wait();
 ```
 
+Lastly, outside of the while loop, there is code to write the data to a file at the filepath that we defined earlier. You shouldn't have to change this, and this will write whatever you collected when you hit ctrl+C to close your program.
+
+```c++
+    // write the header
+    csv_write_row(filepath, header);    
+    // append the data
+    csv_append_rows(filepath, data);
+```
 Once you have the code ready to build, you can press **F7** to build the code. This will create your executable in the build folder. Make sure to take a look at the output that generates as you build the code. If there are any errors, it will tell you which lines the errors are on and what you need to do.
 
 ## Communicating with the myRIO
@@ -156,6 +176,15 @@ Now we can open up the scoping program. Now open file explorer again and navigat
 Click on **Edit** on the top of the window, then *Add MELShare...*. Where it asks for MELShare Name, write in **comms_server**, leave the dropdown as **Read Only**, and click **OK**. Now, back at the main scope screen. Click on **Actions** at the top, and then **Reload**. If your program is currently running, and you had information being sent through the line like follows, `mn.send_data({volts_write, volts_read, (double)raw_counts, radians});`, you should have some information being shown on the plot. If you don't see anything but think you should, click on **Numeric** on the left side of the screen, which should have an entry for each of the variables that were in your double vector in your code. If you don't see anything, try reloading the program again. If you have run things a couple of times and things seem to stop working, try closing out of MELScope and trying these instructions again. 
 
 With this scope, you can scroll in and out to expand the window, or you can set ranges and options manually by right-clicking on the plot and selecting options.
+
+## Retrieving Data
+You should have implemented data collection in your code which writes desired data to a csv. Because the code is executing on the myRIO, the data will also be saved there, so we need to retrieve it. In your terminal which is loaded with sftp (if you are reopening sftp, make sure you execute `cd MECH488` and `lcd build-nilrt-arm-release` first), execute the following command, where XX is replaced with your group number (or whatever you named your file in the c++ code).
+
+```shell
+sftp> get groupXX.csv
+```
+
+This should move the file to the MECH488/build-nilrt-arm-release folder on your desktop. From here, you can open it in excel and do what you wish.
 
 ## Some things to think about
 - Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
