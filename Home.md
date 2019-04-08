@@ -152,7 +152,7 @@ sftp> put app
 sftp> chmod 777 app
 ```
 
-Now the executable is on the myRIO and ready to run. We will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin. Make sure you close out of your program using **ctrl+C**, not just closing windows.
+Now the executable is on the myRIO and ready to run, which we need to do with **ssh**. In the ssh terminal, we will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin. Make sure you close out of your program using **ctrl+C**, not just closing windows.
 
 ```
 ~# cd MECH488
