@@ -185,7 +185,7 @@ sftp> get groupXX.csv
 This should move the file to the MECH488/build-nilrt-arm-release folder on your desktop. From here, you can open it in excel and do what you wish.
 
 ## Visualizing Data
-If you want to be able to look at real-time values of the variables in your system, you can use another tool that Evan has provided, called MELScope. We need to do just a couple of steps to get this to work. First, navigate to the MECH488 folder on your local computer (on the desktop if you followed these instructions). There should be a file called **melnet_server.exe**. Double click on it and it should start a program in a new terminal window that looks like the following. If it asks for permissions, go ahead and allow them. Leave this open for as long as you are testing.
+If you want to be able to look at real-time values of the variables in your system, you can use another tool that Evan has provided, called MELScope. We need to do just a couple of steps to get this to work. First, navigate to the **C:\MECH488Tools** folder on your computer. There should be a file called **comms_server.exe**. Double click on it and it should start a program in a new terminal window that looks like the following. If it asks for permissions, go ahead and allow them. Leave this open for as long as you are testing, but close it before you sign out of your computer.
 
 <img src="https://user-images.githubusercontent.com/29577567/55732600-df470d00-59e1-11e9-9a23-20e8d8c8390a.png" alt="melnet_server" height="450px">
 
