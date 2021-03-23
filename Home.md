@@ -16,7 +16,7 @@ Now that you are in the desktop directory, pull the contents from github and pla
 > git clone https://github.com/mahilab/MECH488.git
 ```
 
-Now that you have the code base, you can start setting up your environment. We are going to work in Visual Studio Code because it has some nice plugins that streamline development. First make sure you install a couple extensions which are listed below, and have the picture of each of them below that.
+Now that you have the code base, you can start setting up your environment. We are going to work in Visual Studio Code because it has some nice plugins that streamline development. First, open VSCode, then make sure you install a couple of extensions which are listed below, and have the picture of each of them below that. To install them, click on the extension icon on the left side of the screen (should look like 4 blocks), search for the extensions below, then click install.
 
 1. **C/C++** - Extension from Microsoft offering code completion, IntelliSense, debuging, etc. ([documentation](https://code.visualstudio.com/docs/languages/cpp))
 2. **CMake Tools** - Extension which integrates CMake with VS Code and C/C++ extension ([documentation](https://vector-of-bool.github.io/docs/vscode-cmake-tools/index.html#))
@@ -33,99 +33,39 @@ When each of the tools shows up on the bottom, click where you can select the ki
 
 ## Writing and building code
 
-The only code you should have to edit is in *main.cpp*. You should not be editing anything outside of the the *main* function of the code. Inside the *main* function, the code begins by setting up the system, then initializing and connecting to the myRIO. This code should not be changed and is shown below.
+The only code you should have to edit is found in *src/pendulum.cpp* inside the MECH488 folder. Further, you should only be editing code inside of the *control_midori* function, which is shown below. This function will occur repeatedly at a rate according to your sample rate. The main idea is that you get 2 variables as an input, the current time in seconds, `t`, and the voltage of the midori input, `midori_volts`. 
+
+*TIPS*:
+- If you want a variable to save data to be used for the next sample, you should FINISH PUTTING MEMBER VARIABLE STUFF HERE
+
+- The function `plot`, that you see in the code below, will be useful for visualizing your output. If you want to plot some variable on a realtime graph ([see Using the GUI below](#-using-the-gui)), you can call the `plot` function with the first argument being the name that you want to show up on the plot, and the second argument being the variable that you want plotted.
+
+- PUT FILTER STUFF HERE
 
 ```c++
-// main(), the entry point for all C/C++ programs (all code starts here!)
-int main() {
-    // register our handler so its called when ctrl+c is pressed
-    register_ctrl_handler(my_handler);
-    // create a myRIO object
-    MyRio myrio;
-    // open communication with myRIO FPGA
-    myrio.open();
-    // enable myRIO to set intial values
-    myrio.enable();
+/// Part 1: Implement control with Midori potentiometer position feedback.
+double control_midori(double t, double midori_volts) override {
+    // This function should compute an amplifier command voltage given the
+    // current controller time in seconds and Midori position in volts. 
+    // Your responsibilities include but are not limited to:
+
+    // See tips in the wiki
+    double my_var = sin(2*PI*1.0*t);
+    plot("My Variable 2", my_var); 
+
+    double command_voltage = 0;
+
+    // See tips in the wiki
+    volts_last = midori_volts;
+
+    return command_voltage;
+}
 ```
 
-The next portion of code initializes the configuration of the myRIO and sets up the encoder (for 588 students) for use. The myRIO should be set up to use the channels indicated below already, but please check this before running, as other teams may have changed it. If your team wants to use different channels, make sure you change it at the appropriate place here. Note that the encoder uses DIO pins 0 and 2, so you will need to reserve these for encoder use.
-
+The only code you will have to adjust outside of this function is in the `main` function of the file, located at the bottom of the file. There is a single line that defines the sample rate. You can change this to adjust your sampling rate. 
 ```c++
-    // enable encoder 0 (A = DIO 0, B = DIO 2)
-    myrio.mspC.encoder.enable_channel(0);
-    // set units per count on encoder (get_position() will return radians, make 360.0/500.0 if degrees prefered)
-    myrio.mspC.encoder[0].set_units_per_count(2 * PI / 500.0);
-    // zeros the encoder, meaning that its CURRENT position is 0 radians
-    myrio.mspC.encoder[0].zero();
-    // configure MSPC DIO[1] to be output (all DIOs are inputs by default)
-    myrio.mspC.DIO[1].set_direction(Out);
+Time sample_rate = Hertz(1000);
 ```
-
-Then we will create the appropriate connection to use with MELScope (don't change this). The following lines will then create the control constants. Anything that you want to only execute once should go here. The example code has the sampling rate hard-coded, but think about how you can implement it if you want to use the sampling rate as a variable later. Lastly, a second order, lowpass, Butterworth filter is implemented with arguments of (order, cutoff frequency, sampling frequency), so make sure to change the sampling frequency here if you are adjusting that. 
-
-```c++
-    // create MelNet so we can stream data to host PC
-    MelNet mn(55002, 55001, "172.22.11.1");
-    // create your constants that you will use for control here
-    double k_theta = 0.0;
-    double k_omega = 0.0;
-    // create Timer for our control loop
-    Timer timer(hertz(1000));
-    // create a Time point t
-    Time t = Time::Zero;
-    // create a second order butterworth filter to filter velocity
-    Butterworth butt(2,hertz(10),hertz(1000))
-```
-
-Lastly, we will initialize our setup for data collection. Here, you should change the headers for your csv to be the names of whatever variables you are collecting. Make sure to have the same number of strings here as you will have variables you are writing to your data later. Then we define the filepath. You should change **groupXX** to be **your groupnumber**, and this filepath will be where you are executing your code. Lastly, we initialize the data vector which is a vector of vectors (2D vector). We will determine what exactly goes in it later, so don't change anything with that here. 
-
-```c++
-    // headers for the csv file for datalogging
-    std::vector<std::string> header = {"Time (s)", "Write (V)", "Read (V)", "Raw Counts (num)", "Position (rad)"};
-    // path to csv file (absolute_folder will be created in system root)
-    std::string filepath = "/home/admin/MECH488/groupXX.csv";
-    // vector of double vectors which will hold information to write
-    std::vector<std::vector<double>> data;
-```
-Everything in the *while loop* that follows will execute until you tell the code to stop. The first part of this updates the input. This physically tells the myRIO to read all of the information that is coming into it. This should always be the first part of the while loop so that the values you are reading are up to date.
-
-```c++
-   while(!STOP) {
-       // get real world input values
-       myrio.update_input();
-```
-
-Then, there is a portion of code labeled with "!!! BEGIN YOUR CONTROL IMPLEMENTATION !!!". Anything that you need to do to collect data, calculate control, and write control to the myRIO should go here. Remember that this portion will be executed every time. Note that the code that is in this section when it is given to you is not code to control the pendulum, but can serve as a guide to how to use each of the interfaces on the myRIO. The myRIO is no longer wired to run this code, so it would not be extremely useful to run it, although you can rewire it to test this out if you wish.
-
-When you do implement the code, **do not use any PID classes built into MEL**. You should be implementing the control using your own code. The one thing that is a bit tricky to implement here is the Butterworth filter. This works using the following format, where you first estimate velocity using a noisy numerical differentiation method and name. Then you pass the velocity variable you just calculated (in this case, `vel`) to the update function of the Butterworth filter, along with the current time from the timer, `t`. This returns a filtered velocity that you can use in your calculations.
-
-```c++
-// estimate velocity using  
-vel = butt.update(vel, t);
-```
-
-At the end of the *while loop*, there is code that should always run to finish the loop. The first line collects data and stores it to be written to a csv later. This takes a vector of doubles, as shown. You can maybe think about how to only collect data when control is enabled so you don't have a ton of data to sift through. The second line shows sending data to a MelNet, which will be sent to a plot which you can use as an oscilloscope. This information must be a vector of doubles (see the code for how to cast an int to a double if desired). The next line updates the myRIO and writes any information calculated to the outputs. The last line waits for the remainder of the duration for the timer which was started before the while loop.
-
-```c++
-        //append data to a vector to use for datalogging
-        data.push_back({t.as_seconds(), volts_write, volts_read});
-        // stream doubles of interest (add/remove variables if desired)
-        mn.send_data({volts_write, volts_read, (double)raw_counts, radians});
-        // set real world output values
-        myrio.update_output();
-        // wait timer and then get elapsed time
-        t = timer.wait();
-```
-
-Lastly, outside of the while loop, there is code to write the data to a file at the filepath that we defined earlier. You shouldn't have to change this, and this will write whatever you collected when you hit ctrl+C to close your program.
-
-```c++
-    // write the header
-    csv_write_row(filepath, header);    
-    // append the data
-    csv_append_rows(filepath, data);
-```
-Once you have the code ready to build, you can press **F7** to build the code. This will create your executable in the build folder. Make sure to take a look at the output that generates as you build the code. If there are any errors, it will tell you which lines the errors are on and what you need to do.
 
 ## Communicating with the myRIO
 
@@ -152,20 +92,20 @@ You should now have a screen that looks like the following.
 <img src="https://user-images.githubusercontent.com/29577567/55740561-f5a89500-59f0-11e9-91d6-41e7f6f73771.png" alt="terminals" height="250px">
 
 
-Now we need to move the app to the myRIO and change the permissions on it to make it executable. We first change our local directory (lcd) to the build folder, where the executable, *app* lives on our machine. Then we change directory (cd) on the myRIO to the MECH488 folder. Next, we move the file from our computer to the myRIO (put). Then we change the permissions (chmod) to let us run it using a terminal. To do these, on the terminal with sftp, execute the following commands:
+Now we need to move the app to the myRIO and change the permissions on it to make it executable. We first change our local directory (lcd) to the build folder, where the executable, *app* lives on our machine. Then we change directory (cd) on the myRIO to the MECH488 folder. Next, we move the file from our computer to the myRIO (put). Then we change the permissions (chmod) to let us run it using a terminal. Note that once you are in the correct directories, you no longer need to run the change directory commands if you want to move over a new version of the file. To do these, on the terminal with sftp, execute the following commands:
 
 ```shell
 sftp> lcd build-nilrt-arm-release
 sftp> cd MECH488
-sftp> put app
+sftp> put pendulum
 sftp> chmod 777 app
 ```
 
-Now the executable is on the myRIO and ready to run, which we need to do with **ssh**. In the ssh terminal, we will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin. Make sure you close out of your program using **ctrl+C**, not just closing windows. After you close your program using **ctrl+C**, you can rerun your executable (but it won't have any new changes) by only running the second line of the following again, without changing the directory.
+Now the executable is on the myRIO and ready to run, which we need to do with **ssh**. In the ssh terminal, we will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin. After you close your program using the GUI, you can rerun your executable (but it won't have any new changes) by only running the second line of the following again, without changing the directory.
 
 ```
 ~# cd MECH488
-~# ./app
+~# ./pendulum
 ```
 
 Once you have performed this set of commands once, each new time that you build your code, you should only need to execute the following two commands, the **first** on the **sftp** terminal, and the **second** on the **ssh** terminal. However, if you exit out of ssh or sftp, you need to rerun the previous steps to open ssh, sftp, and navigate to the correct folders.
@@ -175,27 +115,18 @@ sftp> put app
 ~# ./app
 ```
 
-## Retrieving Data
-You should have implemented data collection in your code which writes desired data to a csv. Because the code is executing on the myRIO, the data will also be saved there, so we need to retrieve it. In your terminal which is loaded with sftp (if you are reopening sftp, make sure you execute `cd MECH488` and `lcd build-nilrt-arm-release` first), execute the following command, where XX is replaced with your group number (or whatever you named your file in the c++ code).
+## Using the GUI
 
-```shell
-sftp> get groupXX.csv
-```
+The main way you will interact with the pendulum is by using the GUI. You can get to the GUI by navigating to C:\MECH488Tools folder on your computer, and opening up *pendulum-gui.exe*. This gui provides several useful tools to control and evaluate your pendulum. First, notice the buttons on the left side of the screen under the commands tab. They have the following functions:
 
-This should move the file to the MECH488/build-nilrt-arm-release folder on your desktop. From here, you can open it in excel and do what you wish.
+- **Connect** - connect to the pendulum. The pendulum app must be running on the myrio for this to connect
+- **Enable** - This will enable amplifier to send current to the motor. All code will still while disabled, but only the final commanded current won't be sent.
+- **Disable** - opposite of enable
+- **Change Feedback** - this will change the feedback mode between the midori and the encoder. The mode determines what function is being run to command a voltage to the amplifier, `control_midori` for the midori case, and `control_encoder` for the encoder case
+- **Zero Encoder** - this will zero the encoder at your current pendulum position. Also note that the encoder is zerod when the myrio program begins
+- **Shutdown** - this completely stops the program running on the myrio. If you want to control the pendulum again, you will have to restart the program over ssh.
 
-## Visualizing Data
-If you want to be able to look at real-time values of the variables in your system, you can use another tool that Evan has provided, called MELScope. We need to do just a couple of steps to get this to work. First, navigate to the **C:\MECH488Tools** folder on your computer. There should be a file called **comms_server.exe**. Double click on it and it should start a program in a new terminal window that looks like the following. If it asks for permissions, go ahead and allow them. Leave this open for as long as you are testing, but close it before you sign out of your computer.
-
-<img src="https://user-images.githubusercontent.com/29577567/55732600-df470d00-59e1-11e9-9a23-20e8d8c8390a.png" alt="melnet_server" height="450px">
-
-Now we can open up the scoping program. Now open file explorer again and navigate to **C:\MECH488Tools**. There should be a shortcut to the application **MELScope**. Double click on it and it should run the program. It may ask you to approve it, and again click okay. This should open a screen like the following.
-
-<img src="https://user-images.githubusercontent.com/29577567/55732940-8330b880-59e2-11e9-8ad2-51e53d047189.png" alt="melscope" height="450px">
-
-Click on **Edit** on the top of the window, then *Add MELShare...*. Where it asks for MELShare Name, write in **comms_server**, leave the dropdown as **Read Only**, and click **OK**. Now, back at the main scope screen. Click on **Actions** at the top, and then **Reload**. If your program is currently running, and you had information being sent through the line like follows, `mn.send_data({volts_write, volts_read, (double)raw_counts, radians});`, you should have some information being shown on the plot. If you don't see anything but think you should, click on **Numeric** on the left side of the screen, which should have an entry for each of the variables that were in your double vector in your code. If you don't see anything, try reloading the program again. If you have run things a couple of times and things seem to stop working, try closing out of MELScope and trying these instructions again. 
-
-With this scope, you can scroll in and out to expand the window, or you can set ranges and options manually by right-clicking on the plot and selecting options.
+The data tab 
 
 ## If Repository code is updated
 
@@ -208,6 +139,3 @@ If repository code is updated for some reason (likely if people are having troub
 ```
 
 Anything new that was added to the repository should be added without affecting your code. If you are worried about this, you can always save your code to a flash drive and then add things back in if you need to.
-
-## Some things to think about
-- Can you set up the code so that control only happens when you do something (like press a button)? This is much safer and gives you an easy way to turn control on and off without having to hit the power supply. It also will let you run and test what your control output should be without having to actually send the control signal.
