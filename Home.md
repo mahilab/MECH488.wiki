@@ -2,7 +2,30 @@
 
 Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588. All required software has already been installed on the two computers on the right when you walk into MEB 117 (the pendulums with myRIOs on them). **If you have any questions about implementing the digital control, please email me (nbd2@rice.edu), not Dr. O'Malley**. If you have questions about overall structure or guidelines for the project, you may email Dr. O'Malley, but please ask me questions about implementation of control.
 
-## Setting Up the Environment
+Please take care with everything you do. However, we do know that unexpected circumstances happen. If something breaks, please notify me (nbd2@rice.edu) so that I can get it fixed so that everyone can use the equipment.
+
+## Setting Up the Hardware
+
+**Do not assume the team before you plugged everything in correctly. Verify that you have made the correct connections every time you work with the system.**
+
+Make your connections to the terminals on the myrio based on the pinout listed on page 2 of [this document](https://github.com/mahilab/MECH488/blob/master/docs/mahi_pendulum_v2.pdf). Note that on the phyiscal system, there are labels on the terminals, but they are not spaced correctly, so make sure you are counting the correct number of spaces, not just plugging into the terminal below a label. 
+
+Then on the myrio, you should plug in your conditioned midori signal to `AI[1]+`, and your sensed current from the pendulum terminals to `AI[0]+`. Note that for AI channels, you need to connect the `AI[]-` channel to `AGND` as the reference voltage. If you are going to use the encoder, you should plug in one of the encoder channels (`A` or `B` on the pendulum terminal) into `DIO[0]`, and the other encoder channel into `DIO[2]`. You should connect the `AO[0]` connection from the myrio to the `REF+` connection on the pendulum terminal, and `AGND` to the `REF-` connection on the pendulum terminal. See the table below for a specific layout.
+
+|myrio|other connection|Description|
+|-----|-------|---|
+|`AI[0]+`|Pendulum terminal `SNS`     |Current Sense|
+|`AI[0]-`|myrio `AGND`                |Reference for Current Sense|
+|`AI[1]+`|Conditioned Midori signal   |Midori Position Signal|
+|`AI[1]-`|myrio `AGND`                |Reference for Midori Position Signal
+|`A0[0]` |Pendulum terminal `REF+`    |Output command voltage|
+|`AGND`  |Pendulum terminal `REF-`    |Reference for output command voltage|
+|`DIO[0]`|Pendulum terminal `A` or `B`|One of the Encoder signals|
+|`DIO[1]`|Pendulum terminal `ENB`     |Enables the output of command voltage|
+|`DIO[2]`|Pendulum terminal `A` or `B`|Other Encoder signal|
+
+
+## Setting Up the Software Environment
 
 The first thing you need to do is clone this repository (which lives on github) to your user account. To do this, we can just put the MECH488 github repository onto your user desktop (still on the computers in MEB 117). To do this, open file explorer, navigate to your desktop, click in the top bar that has the directory, type "cmd" and hit enter. This should open a command line on your computer that has the following line.
 
@@ -129,8 +152,8 @@ The main way you will interact with the pendulum is by using the provided GUI. Y
 - **Connect** - connect to the pendulum. The pendulum app must be running on the myrio for this to connect
 - **Enable** - enable the amplifier to send current to the motor. While disabled, all code will still run, but only the final commanded current won't be sent from the amplifier to the motor. Therefore, you can still verify logic while the pendulum is disabled.
 - **Disable** - opposite of enable
-- **Change Feedback** - this will change the feedback mode between the midori and the encoder. The mode determines what function is being run to command a voltage to the amplifier, `control_midori` for the midori case, and `control_encoder` for the encoder case
-- **Zero Encoder** - this will zero the encoder at your current pendulum position. Also note that the encoder is zerod when the myrio program begins
+- **Change Feedback** - change the feedback mode between the midori and the encoder. The mode determines what function is being run to command a voltage to the amplifier, `control_midori` for the midori case, and `control_encoder` for the encoder case
+- **Zero Encoder** - zero the encoder at your current pendulum position. Also note that the encoder is zerod when the myrio program begins
 - **Shutdown** - this completely stops the program running on the myrio. If you want to control the pendulum again, you will have to restart the program over ssh.
 
 The data tab will show you some default variables, plus all of the variables that you have plotted from the functions you implemented in *pendulum.cpp*. You will see that there are several y-axes units on the left and the right. The y-axes on the right side will show you either the midori voltage, or the encoder counts, on the respective labeled axes. The y-axis for the left side of the plot will show you any of the variables that you have plotted from the functions. If you want to change the y-axis scales, you can scroll on the mouse while you are hovered over the axis you want to adjust. 
