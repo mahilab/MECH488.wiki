@@ -1,6 +1,6 @@
 # Inverted Pendulum Digital Control Information
 
-Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588. MEL and required software have already been installed on the two computers on the right when you walk into MEB 117 (the pendulums with myRIOs on them). **If you have any questions about implementing the digital control, please email me (nbd2@rice.edu), not Dr. O'Malley**. If you have questions about overall structure or guidelines for the project, you may email Dr. O'Malley, but please ask me questions about implementation of control.
+Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588. All required software has already been installed on the two computers on the right when you walk into MEB 117 (the pendulums with myRIOs on them). **If you have any questions about implementing the digital control, please email me (nbd2@rice.edu), not Dr. O'Malley**. If you have questions about overall structure or guidelines for the project, you may email Dr. O'Malley, but please ask me questions about implementation of control.
 
 ## Setting Up the Environment
 
@@ -25,7 +25,7 @@ Now that you have the code base, you can start setting up your environment. We a
 
 ![vs code extensions](https://github.com/mahilab/MEL/wiki/images/vs_code_ex.png)
 
-Once you have installed the extensions, close out of visual studio code to make sure that they have a chance to be properly run. Reopen VS Code, and click on File -> Open Folder. Navigate to where you have your MECH488 folder (on your desktop), click the MECH488 folder, and click Open. If the interface asks you to choose a build setting at the top, select nilrt-arm, and you can click yes if extensions ask you if you want to configure your editor properly. If you open the _src_ folder on the left side of the screen and click on main.cpp, you should see the interface load as shown in the following picture. If you are not having the tools appear at the bottom of the screen next to *build*, try restarting the computer. I had some trouble the first time opening VS Code on my machine and restarting helped.
+Once you have installed the extensions, close out of visual studio code to make sure that they have a chance to be properly run. Reopen VS Code, and click on File -> Open Folder. Navigate to where you have your MECH488 folder (on your desktop), click the MECH488 folder, and click Open. If the interface asks you to choose a build setting at the top, select nilrt-arm, and you can click yes if extensions ask you if you want to configure your editor properly. If you open the _src_ folder on the left side of the screen, then the _myrio_ folder and click on pendulum.cpp, you should see the interface load as shown in the following picture. If you are not having the tools appear at the bottom of the screen next to *build*, try restarting the computer. I had some trouble the first time opening VS Code on my machine and restarting helped.
 
 <img src="https://github.com/mahilab/MEL/wiki/images/vs_code.png" alt="VS Code Interface" height="350px">
 
@@ -33,39 +33,46 @@ When each of the tools shows up on the bottom, click where you can select the ki
 
 ## Writing and building code
 
-The only code you should have to edit is found in *src/pendulum.cpp* inside the MECH488 folder. Further, you should only be editing code inside of the *control_midori* function, which is shown below. This function will occur repeatedly at a rate according to your sample rate. The main idea is that you get 2 variables as an input, the current time in seconds, `t`, and the voltage of the midori input, `midori_volts`. 
-
-*TIPS*:
-- If you want a variable to save data to be used for the next sample, you should FINISH PUTTING MEMBER VARIABLE STUFF HERE
-
-- The function `plot`, that you see in the code below, will be useful for visualizing your output. If you want to plot some variable on a realtime graph ([see Using the GUI below](#-using-the-gui)), you can call the `plot` function with the first argument being the name that you want to show up on the plot, and the second argument being the variable that you want plotted.
-
-- PUT FILTER STUFF HERE
+The only code you should have to edit is found in *src/pendulum.cpp* inside the MECH488 folder. Further, you should only be editing code inside of the `control_midori` function (also `control_encoder` if you are in 588), which is shown below. This function will occur repeatedly at a rate according to your sample rate. The main idea is that you get 2 variables as an input, the current time in seconds, `t`, and either the voltage of the midori input, `midori_volts`, or the counts of the encoder, `counts`, depending on what type of control you are implementing. You must return the voltage you are going to provide to the amplifier which will power the motor, `command_voltage`. Make sure to check the **Tips** below for some help.
 
 ```c++
 /// Part 1: Implement control with Midori potentiometer position feedback.
 double control_midori(double t, double midori_volts) override {
     // This function should compute an amplifier command voltage given the
     // current controller time in seconds and Midori position in volts. 
-    // Your responsibilities include but are not limited to:
+
+    static double volts_last = 0.0;
 
     // See tips in the wiki
     double my_var = sin(2*PI*1.0*t);
     plot("My Variable 2", my_var); 
 
-    double command_voltage = 0;
-
     // See tips in the wiki
     volts_last = midori_volts;
 
+    double command_voltage = 0;
     return command_voltage;
 }
 ```
 
-The only code you will have to adjust outside of this function is in the `main` function of the file, located at the bottom of the file. There is a single line that defines the sample rate. You can change this to adjust your sampling rate. 
+The only code you will have to adjust outside of this function is in the `main` function of the same file, located at the bottom. There is a single line that defines the sample rate as shown below. You can change this to adjust your sampling rate. As the comment mentions, don't change it past 2kHz.
 ```c++
-Time sample_rate = Hertz(1000);
+// Don't increase past 2 kHz here
+Frequency sample_rate = hertz(1000);
 ```
+
+*TIPS*:
+- **static variables**: If you want a variable to save data to be used for the next sample, you should label the variable `static` when you create it, such as the `counts_last` variable in the `control_encoder` function. The `static` keyword means that that variable is only declared the first time that that code is encountered. Therefore, every time the function is called after the first time, that line is skipped, but the variable will still exist in that scope.
+
+- **plotting variables**: The function `plot`, that you see in the code below, will be useful for visualizing your output. If you want to plot some variable on a realtime graph ([see Using the GUI below](#-using-the-gui)), you can call the `plot` function with the first argument being the name that you want to show up on the plot, and the second argument being the variable that you want plotted.
+
+- **filtering**: When you are using the encoder, you may need to filter your calculated velocity, because it will calculated as discrete values based on your sample rate. To filter it, see the variable labeled `my_filter` in `control_encoder`. Note that this variable is declared `static` because the filter needs to hold information from previous cycles. When you declare the filter, it takes three arguments, the number of poles, the sampling frequency (in hertz), and the cutoff frequency (in hertz), in that order. After initializing it, you can simply update it every sample as shown in the `control_encoder` example code, as below.
+
+```c++
+double filtered_value = my_filter.update(unfiltered_value);
+```
+
+These use cases should cover what you need for the project, but you can email me (nbd2@rice.edu) if you have any questions about how to use the existing code, or if you want to do something more complicated.
 
 ## Communicating with the myRIO
 
@@ -117,18 +124,20 @@ sftp> put app
 
 ## Using the GUI
 
-The main way you will interact with the pendulum is by using the GUI. You can get to the GUI by navigating to C:\MECH488Tools folder on your computer, and opening up *pendulum-gui.exe*. This gui provides several useful tools to control and evaluate your pendulum. First, notice the buttons on the left side of the screen under the commands tab. They have the following functions:
+The main way you will interact with the pendulum is by using the provided GUI. You can get to the GUI by navigating to C:\MECH488Tools folder on your computer, and opening up *pendulum-gui.exe*. This gui provides several useful tools to control and evaluate your pendulum. First, notice the buttons on the left side of the screen under the commands tab. They have the following functions:
 
 - **Connect** - connect to the pendulum. The pendulum app must be running on the myrio for this to connect
-- **Enable** - This will enable amplifier to send current to the motor. All code will still while disabled, but only the final commanded current won't be sent.
+- **Enable** - enable the amplifier to send current to the motor. While disabled, all code will still run, but only the final commanded current won't be sent from the amplifier to the motor. Therefore, you can still verify logic while the pendulum is disabled.
 - **Disable** - opposite of enable
 - **Change Feedback** - this will change the feedback mode between the midori and the encoder. The mode determines what function is being run to command a voltage to the amplifier, `control_midori` for the midori case, and `control_encoder` for the encoder case
 - **Zero Encoder** - this will zero the encoder at your current pendulum position. Also note that the encoder is zerod when the myrio program begins
 - **Shutdown** - this completely stops the program running on the myrio. If you want to control the pendulum again, you will have to restart the program over ssh.
 
-The data tab 
+The data tab will show you some default variables, plus all of the variables that you have plotted from the functions you implemented in *pendulum.cpp*. You will see that there are several y-axes units on the left and the right. The y-axes on the right side will show you either the midori voltage, or the encoder counts, on the respective labeled axes. The y-axis for the left side of the plot will show you any of the variables that you have plotted from the functions. If you want to change the y-axis scales, you can scroll on the mouse while you are hovered over the axis you want to adjust. 
 
-## If Repository code is updated
+There are additionally 3 buttons at the top of the data panel that enable you to clear the data on the screen, export the data to a csv, and pause the display, respectively. You can use these buttons to get your data so that you can analyze it later in some other software like excel, or matlab.
+
+## If repository code is updated
 
 If repository code is updated for some reason (likely if people are having trouble with something specific and we need to provide some more information), it should be easy to pull again from github. In VS Code in your MECH588 folder, click on Terminal then new terminal at the top of the page. When a new terminal opens, type the following commands.
 
