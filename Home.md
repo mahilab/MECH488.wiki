@@ -56,7 +56,7 @@ When each of the tools shows up on the bottom, click where you can select the ki
 
 ## Writing and building code
 
-The only code you should have to edit is found in *src/pendulum.cpp* inside the MECH488 folder. Further, you should only be editing code inside of the `control_midori` function (also `control_encoder` if you are in 588), which is shown below. This function will occur repeatedly at a rate according to your sample rate. The main idea is that you get 2 variables as an input, the current time in seconds, `t`, and either the voltage of the midori input, `midori_volts`, or the counts of the encoder, `counts`, depending on what type of control you are implementing. You must return the voltage you are going to provide to the amplifier which will power the motor, `command_voltage`. Make sure to check the **Tips** below for some help.
+The only code you should have to edit is found in *src/myrio/pendulum.cpp* inside the MECH488 folder. Further, you should only be editing code inside of the `control_midori` function (also `control_encoder` if you are in 588), which is shown below. This function will occur repeatedly at a rate according to your sample rate. The main idea is that you get 2 variables as an input, the current time in seconds, `t`, and either the voltage of the midori input, `midori_volts`, or the counts of the encoder, `counts`, depending on what type of control you are implementing. You must return the voltage you are going to provide to the amplifier which will power the motor, `command_voltage`. Make sure to check the **Tips** below for some help.
 
 ```c++
 /// Part 1: Implement control with Midori potentiometer position feedback.
@@ -64,13 +64,14 @@ double control_midori(double t, double midori_volts) override {
     // This function should compute an amplifier command voltage given the
     // current controller time in seconds and Midori position in volts. 
 
+    // See tips in the wiki for static variables
     static double volts_last = 0.0;
 
-    // See tips in the wiki
+    // See tips in the wiki for plotting variables
     double my_var = sin(2*PI*1.0*t);
     plot("My Variable 2", my_var); 
 
-    // See tips in the wiki
+    // See tips in the wiki for static variables
     volts_last = midori_volts;
 
     double command_voltage = 0;
@@ -89,7 +90,7 @@ Frequency sample_rate = hertz(1000);
 
 - **plotting variables**: The function `plot`, that you see in the code below, will be useful for visualizing your output. If you want to plot some variable on a realtime graph ([see Using the GUI below](#-using-the-gui)), you can call the `plot` function with the first argument being the name that you want to show up on the plot, and the second argument being the variable that you want plotted.
 
-- **filtering**: When you are using the encoder, you may need to filter your calculated velocity, because it will calculated as discrete values based on your sample rate. To filter it, see the variable labeled `my_filter` in `control_encoder`. Note that this variable is declared `static` because the filter needs to hold information from previous cycles. When you declare the filter, it takes three arguments, the number of poles, the sampling frequency (in hertz), and the cutoff frequency (in hertz), in that order. After initializing it, you can simply update it every sample as shown in the `control_encoder` example code, as below.
+- **filtering**: When you are using the encoder, you may need to filter your calculated velocity, because it will calculated as discrete values based on your sample rate. To filter it, see the variable labeled `my_filter` in `control_encoder`. Note that this variable is declared `static` because the filter needs to hold information from previous cycles. When you declare the filter, it takes three arguments, the number of poles, the cutoff frequency (in hertz), and the sampling frequency (in hertz), in that order. After initializing it, you can simply update it every sample as shown in the `control_encoder` example code, as below.
 
 ```c++
 double filtered_value = my_filter.update(unfiltered_value);
@@ -122,16 +123,16 @@ You should now have a screen that looks like the following.
 <img src="https://user-images.githubusercontent.com/29577567/55740561-f5a89500-59f0-11e9-91d6-41e7f6f73771.png" alt="terminals" height="250px">
 
 
-Now we need to move the app to the myRIO and change the permissions on it to make it executable. We first change our local directory (lcd) to the build folder, where the executable, *app* lives on our machine. Then we change directory (cd) on the myRIO to the MECH488 folder. Next, we move the file from our computer to the myRIO (put). Then we change the permissions (chmod) to let us run it using a terminal. Note that once you are in the correct directories, you no longer need to run the change directory commands if you want to move over a new version of the file. To do these, on the terminal with sftp, execute the following commands:
+Now we need to move the application to the myRIO and change the permissions on it to make it executable. We first change our local directory (lcd) to the build folder, where the executable, *pendulum* lives on our machine. Then we change directory (cd) on the myRIO to the MECH488 folder. Next, we move the file from our computer to the myRIO (put). Then we change the permissions (chmod) to let us run it using a terminal. Note that once you are in the correct directories, you no longer need to run the change directory commands if you want to move over a new version of the file. To do these, on the terminal with sftp, execute the following commands:
 
 ```shell
 sftp> lcd build-nilrt-arm-release
 sftp> cd MECH488
 sftp> put pendulum
-sftp> chmod 777 app
+sftp> chmod 777 pendulum
 ```
 
-Now the executable is on the myRIO and ready to run, which we need to do with **ssh**. In the ssh terminal, we will first change directory (cd) on the myRIO to the location of the app. Then we will run the executable (./) and the program will begin. After you close your program using the GUI, you can rerun your executable (but it won't have any new changes) by only running the second line of the following again, without changing the directory.
+Now the executable is on the myRIO and ready to run, which we need to do with **ssh**. In the ssh terminal, we will first change directory (cd) on the myRIO to the location of the executable. Then we will run the executable (./) and the program will begin. After you close your program using the GUI, you can rerun your executable (but it won't have any new changes) by only running the second line of the following again, without changing the directory.
 
 ```
 ~# cd MECH488
@@ -141,13 +142,15 @@ Now the executable is on the myRIO and ready to run, which we need to do with **
 Once you have performed this set of commands once, each new time that you build your code, you should only need to execute the following two commands, the **first** on the **sftp** terminal, and the **second** on the **ssh** terminal. However, if you exit out of ssh or sftp, you need to rerun the previous steps to open ssh, sftp, and navigate to the correct folders.
 
 ```
-sftp> put app
-~# ./app
+sftp> put pendulum
+~# ./pendulum
 ```
 
 ## Using the GUI
 
-The main way you will interact with the pendulum is by using the provided GUI. You can get to the GUI by navigating to C:\MECH488Tools folder on your computer, and opening up *pendulum-gui.exe*. This gui provides several useful tools to control and evaluate your pendulum. First, notice the buttons on the left side of the screen under the commands tab. They have the following functions:
+![GUI](https://raw.githubusercontent.com/mahilab/MECH488/master/docs/images/gui.PNG)
+
+The main way you will interact with the pendulum is by using the provided GUI, shown above. You can get to the GUI by navigating to C:\MECH488Tools folder on your computer, and opening up *pendulum-gui.exe*. This gui provides several useful tools to control and evaluate your pendulum. First, notice the buttons on the left side of the screen under the commands tab. They have the following functions:
 
 - **Connect** - connect to the pendulum. The pendulum app must be running on the myrio for this to connect
 - **Enable** - enable the amplifier to send current to the motor. While disabled, all code will still run, but only the final commanded current won't be sent from the amplifier to the motor. Therefore, you can still verify logic while the pendulum is disabled.
@@ -158,7 +161,9 @@ The main way you will interact with the pendulum is by using the provided GUI. Y
 
 The data tab will show you some default variables, plus all of the variables that you have plotted from the functions you implemented in *pendulum.cpp*. You will see that there are several y-axes units on the left and the right. The y-axes on the right side will show you either the midori voltage, or the encoder counts, on the respective labeled axes. The y-axis for the left side of the plot will show you any of the variables that you have plotted from the functions. If you want to change the y-axis scales, you can scroll on the mouse while you are hovered over the axis you want to adjust. 
 
-There are additionally 3 buttons at the top of the data panel that enable you to clear the data on the screen, export the data to a csv, and pause the display, respectively. You can use these buttons to get your data so that you can analyze it later in some other software like excel, or matlab.
+There are additionally 3 buttons at the top of the data panel that enable you to clear the data on the screen, export the data to a csv, and pause the display, respectively. You can use these buttons to get your data so that you can analyze it later in some other software like excel, or matlab. You can also check/uncheck the default plot checkbox to only see your custom variables plotted. You can also click on specific colors in the legend to remove them from the plot.
+
+There are three different y-axes on the plot, each with different scales. The left y-axis is for all user variables, the first right y-axis is for default variables that have voltage units (sense, command, midori), and the second right y-axis is for the encoder in units of counts. You can click and drag the y-axes specifically to move just an individual axis, or you can click and drag the plot area to move all of them.
 
 ## If repository code is updated
 
