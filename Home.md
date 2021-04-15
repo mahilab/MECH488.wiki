@@ -85,6 +85,8 @@ The only code you will have to adjust outside of this function is in the `main` 
 Frequency sample_rate = hertz(1000);
 ```
 
+Once you are done writing code, you can click the *build* button at the bottom of your screen. You should see an *exit code 0* when it is done if your code compiled correctly. It may take some time to build, but be patient with it. If it has taken quite a while, and nothing has happened, try clicking build again (there are two steps to the build process and sometimes it gets hung up on the first one). Lastly, if all else is failing, you can try deleting your build-nilrt-arm-release folder, and try again. This can fix some issues when you first log on to the computer.
+
 *TIPS*:
 - **static variables**: If you want a variable to save data to be used for the next sample, you should label the variable `static` when you create it, such as the `counts_last` variable in the `control_encoder` function. The `static` keyword means that that variable is only declared the first time that that code is encountered. Therefore, every time the function is called after the first time, that line is skipped, but the variable will still exist in that scope.
 
