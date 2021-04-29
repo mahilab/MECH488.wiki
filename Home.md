@@ -14,15 +14,17 @@ Then on the myrio, you should plug in your conditioned midori signal to `AI[1]+`
 
 |myrio|other connection|Description|
 |-----|-------|---|
-|`AI[0]+`|Pendulum terminal `SNS`     |Current Sense|
-|`AI[0]-`|myrio `AGND`                |Reference for Current Sense|
-|`AI[1]+`|Conditioned Midori signal   |Midori Position Signal|
-|`AI[1]-`|myrio `AGND`                |Reference for Midori Position Signal
-|`A0[0]` |Pendulum terminal `REF+`    |Output command voltage|
-|`AGND`  |Pendulum terminal `REF-`    |Reference for output command voltage|
-|`DIO[0]`|Pendulum terminal `A` or `B`|One of the Encoder signals|
+|`AI[0]+`|Pendulum terminal `SNS`     |Current Sense                        |
+|`AI[0]-`|myrio `AGND`                |Reference for Current Sense          |
+|`AI[1]+`|Conditioned Midori signal   |Midori Position Signal               |
+|`AI[1]-`|myrio `AGND`                |Reference for Midori Position Signal |
+|`A0[0]` |Pendulum terminal `REF+`    |Output command voltage               |
+|`AGND`  |Pendulum terminal `REF-`    |Reference for output command voltage |
+|`DIO[0]`|Pendulum terminal `A` or `B`|One of the Encoder signals           |
 |`DIO[1]`|Pendulum terminal `ENB`     |Enables the output of command voltage|
-|`DIO[2]`|Pendulum terminal `A` or `B`|Other Encoder signal|
+|`DIO[2]`|Pendulum terminal `A` or `B`|Other Encoder signal                 |
+|`GND`   |Pendulum terminal `GND`     |Ground for encoder                   |
+|`5V`    |Pendulum terminal `5V`      |5V for encoder                       |
 
 
 ## Setting Up the Software Environment
