@@ -1,14 +1,14 @@
 # Inverted Pendulum Digital Control Information
 
-Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588. All required software has already been installed on the two computers on the right when you walk into MEB 117 (the pendulums with myRIOs on them). **If you have any questions about implementing the digital control, please email me (nbd2@rice.edu), not Dr. O'Malley**. If you have questions about overall structure or guidelines for the project, you may email Dr. O'Malley, but please ask me questions about implementation of control.
+Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588. All required software has already been installed on the two computers on the right when you walk into MEB 117 (the pendulums with myRIOs on them). **If you have any questions about implementing the digital control, please email Joshua (jjf8@rice.edu), not Dr. O'Malley**. If you have questions about overall structure or guidelines for the project, you may email Dr. O'Malley, but please ask me questions about implementation of control.
 
-Please take care with everything you do. However, we do know that unexpected circumstances happen. If something breaks, please notify me (nbd2@rice.edu) so that I can get it fixed so that everyone can use the equipment.
+Please take care with everything you do. However, we do know that unexpected circumstances happen. If something breaks, please notify Joshua (jjf8@rice.edu) so that we can get it fixed so that everyone can use the equipment.
 
 ## Setting Up the Hardware
 
 **Do not assume the team before you plugged everything in correctly. Verify that you have made the correct connections every time you work with the system.**
 
-Make your connections to the terminals on the myrio based on the pinout listed on page 2 of [this document](https://github.com/mahilab/MECH488/blob/master/docs/mahi_pendulum_v2.pdf). Note that on the phyiscal system, there are labels on the terminals, but they are not spaced correctly, so make sure you are counting the correct number of spaces, not just plugging into the terminal below a label. 
+Make your connections to the terminals on the myrio based on the pinout listed on page 2 of [this document](https://github.com/mahilab/MECH488/blob/master/docs/mahi_pendulum_v2.pdf). Note that on the physical system, there are labels on the terminals, but they are not spaced correctly, so make sure you are counting the correct number of spaces, not just plugging into the terminal below a label. 
 
 Then on the myrio, you should plug in your conditioned midori signal to `AI[1]+`, and your sensed current from the pendulum terminals to `AI[0]+`. Note that for AI channels, you need to connect the `AI[]-` channel to `AGND` as the reference voltage. If you are going to use the encoder, you should plug in one of the encoder channels (`A` or `B` on the pendulum terminal) into `DIO[0]`, and the other encoder channel into `DIO[2]`. You should connect the `AO[0]` connection from the myrio to the `REF+` connection on the pendulum terminal, and `AGND` to the `REF-` connection on the pendulum terminal. See the table below for a specific layout.
 
@@ -100,7 +100,7 @@ Once you are done writing code, you can click the *build* button at the bottom o
 double filtered_value = my_filter.update(unfiltered_value);
 ```
 
-These use cases should cover what you need for the project, but you can email me (nbd2@rice.edu) if you have any questions about how to use the existing code, or if you want to do something more complicated.
+These use cases should cover what you need for the project, but you can email Joshua (jjf8@rice.edu) if you have any questions about how to use the existing code, or if you want to do something more complicated.
 
 ## Communicating with the myRIO
 
