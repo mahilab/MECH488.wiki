@@ -2,7 +2,7 @@
 
 Here is the information you need to run the digital control of inverted pendulum lab for MECH 488/588. All required software has already been installed on the two computers on the right when you walk into MEB 117 (the pendulums with myRIOs on them). **If you have any questions about implementing the digital control, please email Eli (er72@rice.edu), not Dr. O'Malley**. If you have questions about overall structure or guidelines for the project, you may email Dr. O'Malley, but please ask me questions about implementation of control.
 
-Please take care with everything you do. However, we do know that unexpected circumstances happen. If something breaks, please notify Joshua (jjf8@rice.edu) so that we can get it fixed so that everyone can use the equipment.
+Please take care with everything you do. However, we do know that unexpected circumstances happen. If something breaks, please notify Eli (er72@rice.edu) so that we can get it fixed so that everyone can use the equipment.
 
 ## Setting Up the Hardware
 
